@@ -188,6 +188,13 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 #worldNote{pointer-events:none;position:fixed;top:calc(132px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#201933e6;color:#ffdf8a;font-size:15px;font-weight:800;border-radius:20px;padding:7px 12px;white-space:nowrap}
 #terrainTip{pointer-events:none}
 #coach.top{top:27%}
+.actions{display:flex;gap:8px;align-items:center;justify-content:center;width:min(100%,460px)}#dailyBtn{min-height:48px;padding:8px 14px;font-weight:900;white-space:nowrap}#dailyBtn.fresh{border-color:var(--lamp);color:var(--lamp-hi,#ffe08a);box-shadow:0 0 14px #ffb84a55}
+#endlessBtn{margin:6px auto 0;display:block;min-height:42px;font-weight:900}#endlessBtn[hidden]{display:none}
+#dailyReport{font-weight:900;color:#ffe08a;text-align:center;font-size:15px}#remindBtn{min-height:40px;font-weight:800;margin:0 auto}
+#oil{display:flex;align-items:center;gap:6px;margin-top:6px}#oil i{font-style:normal;font-size:14px;filter:saturate(1.3)}
+#oil .oilbar{flex:1;height:7px;border-radius:5px;background:#0008;overflow:hidden;border:1px solid #ffcf6a55}#oilFill{height:100%;width:100%;background:linear-gradient(90deg,#ffb23a,#ffe08a);transition:width .2s linear}
+#oil b{font:800 12px var(--body);min-width:30px;text-align:right;color:#ffe08a}#oil.low #oilFill{background:linear-gradient(90deg,#ff3a2a,#ff8a3a)}#oil.low b{color:#ff8a6a;animation:ragepulse .5s ease-in-out infinite alternate}
+#starWhy{display:flex;justify-content:center;gap:12px;font-weight:800;font-size:13px;color:#8c80a8}#starWhy .on{color:var(--lamp-hi,#ffe08a)}
 .skill b{display:flex;align-items:center;gap:8px}.skill .ic{font-style:normal;font-family:system-ui,sans-serif;font-size:18px;width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:#1a1330;border:1px solid var(--line);color:var(--lamp)}
 .skill small{font-size:15px;color:var(--bone)}
 #result .row{flex-wrap:wrap}
@@ -207,14 +214,14 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
   <div class="title"><h1><span class="of">Heroes of</span>Lanternmoor</h1><div class="sub">Five regions · One Lantern Company</div></div>
   <div class="dock">
     <button class="ghost" id="pathBtn">Hero paths</button><div id="heroCards"></div>
-    <button class="big" id="playBtn" type="button">Battle</button>
+    <div class="actions"><button class="ghost" id="dailyBtn" type="button" hidden>Daily</button><button class="big" id="playBtn" type="button">Battle</button></div>
   </div>
 </div>
 
 <div id="runUI" hidden>
   <div id="worldNote" hidden></div><div id="terrainTip" hidden></div><div id="prog"></div>
   <div class="top"><span class="chip" id="lvl">Level 1</span><span class="row"><span class="chip"><i class="coin"></i><span id="runCoins">0</span></span><button class="ghost" id="pauseBtn" type="button" aria-label="Pause">❚❚</button></span></div>
-  <div id="bossbar" hidden><div id="bossname">Bonecrusher</div><div class="bar"><div id="bossfill"></div><span class="ragemark" title="Rage at 40%"></span></div></div>
+  <div id="bossbar" hidden><div id="bossname">Bonecrusher</div><div class="bar"><div id="bossfill"></div><span class="ragemark" title="Rage at 40%"></span></div><div id="oil" hidden><i>🏮</i><div class="oilbar"><div id="oilFill"></div></div><b id="oilTxt"></b></div></div>
   <div id="titlecard" hidden><span id="tcSub"></span><b id="tcName"></b></div>
   <div id="count"><span id="countN">5</span><small id="guard"></small></div>
   <div id="hurt"></div>
@@ -230,10 +237,11 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 <div id="map" hidden><div class="maphead"><button class="ghost" id="mapBack" type="button">‹ Camp</button><div><span id="chapter" class="kick">Chapter 1 / 5</span><h2 id="regionName">Hollow Pass</h2></div><span class="chip">★ <span id="mapStars">0</span></span></div>
   <div id="mapRewards"></div>
   <div class="mapscroll"><div id="mapPath"></div></div>
-  <div class="mapcard"><div><b id="mapLvName"></b><span id="mapLvNew"></span><span id="mapLvGiant"></span><span id="mapLvBest"></span></div><button class="big" id="mapFight" type="button">Fight</button></div></div>
+  <div class="mapcard"><div><b id="mapLvName"></b><span id="mapLvNew"></span><span id="mapLvGiant"></span><span id="mapLvBest"></span></div><button class="big" id="mapFight" type="button">Fight</button></div><button class="ghost" id="endlessBtn" type="button" hidden>∞ Endless road</button></div>
 <div id="chapterEnd" class="veil" hidden><div class="sheet"><span class="kick">Campaign complete</span><h2>Five realms stand</h2><p class="endtxt">The company has raised its lanterns over the Sunken Kingdom. Replay any level to collect more stars.</p><span class="chip" id="endStars"></span>
-  <button class="big" id="endCamp" type="button">Back to camp</button></div></div>
-<div id="result" class="veil" hidden><div class="sheet"><span class="kick" id="resKick"></span><h2 id="resTitle"></h2><div id="resStars"></div><div id="resSurvive" hidden><span>Squad survived</span><div class="bar"><div id="resSurviveBar"></div></div><b id="resSurviveTxt"></b></div><div id="masterReport"></div><div id="resStats"></div>
+  <button class="big" id="endEndless" type="button">∞ Endless road</button><button class="plain" id="endCamp" type="button">Back to camp</button></div></div>
+<div id="result" class="veil" hidden><div class="sheet"><span class="kick" id="resKick"></span><h2 id="resTitle"></h2><div id="resStars"></div><div id="resSurvive" hidden><span>Squad survived</span><div class="bar"><div id="resSurviveBar"></div></div><b id="resSurviveTxt"></b></div><div id="starWhy" hidden></div><div id="dailyReport" hidden></div><div id="masterReport"></div><div id="resStats"></div>
+  <button class="ghost" id="remindBtn" type="button" hidden>Remind me at 8:00</button>
   <div class="row"><button class="big" id="resRetry" type="button" hidden>Retry the giant</button><button class="big" id="resNext" type="button">Next level</button><button class="plain" id="resLobby" type="button">Camp</button></div></div></div>
 
 <div class="veil" id="paths" hidden><div class="sheet">
