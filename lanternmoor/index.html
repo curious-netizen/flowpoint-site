@@ -187,6 +187,10 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 #count{text-align:center;white-space:nowrap}
 #worldNote{pointer-events:none;position:fixed;top:calc(132px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#201933e6;color:#ffdf8a;font-size:15px;font-weight:800;border-radius:20px;padding:7px 12px;white-space:nowrap}
 #terrainTip{pointer-events:none}
+#coach.top{top:27%}
+.skill b{display:flex;align-items:center;gap:8px}.skill .ic{font-style:normal;font-family:system-ui,sans-serif;font-size:18px;width:30px;height:30px;flex:none;display:grid;place-items:center;border-radius:10px;background:#1a1330;border:1px solid var(--line);color:var(--lamp)}
+.skill small{font-size:15px;color:var(--bone)}
+#result .row{flex-wrap:wrap}
 #paths,#result,.dock{overflow:auto;touch-action:pan-y}
 #heroCards{touch-action:pan-x}
 #paths .sheet,#result .sheet{margin:auto}
@@ -230,7 +234,7 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 <div id="chapterEnd" class="veil" hidden><div class="sheet"><span class="kick">Campaign complete</span><h2>Five realms stand</h2><p class="endtxt">The company has raised its lanterns over the Sunken Kingdom. Replay any level to collect more stars.</p><span class="chip" id="endStars"></span>
   <button class="big" id="endCamp" type="button">Back to camp</button></div></div>
 <div id="result" class="veil" hidden><div class="sheet"><span class="kick" id="resKick"></span><h2 id="resTitle"></h2><div id="resStars"></div><div id="resSurvive" hidden><span>Squad survived</span><div class="bar"><div id="resSurviveBar"></div></div><b id="resSurviveTxt"></b></div><div id="masterReport"></div><div id="resStats"></div>
-  <div class="row"><button class="big" id="resNext" type="button">Next level</button><button class="plain" id="resLobby" type="button">Camp</button></div></div></div>
+  <div class="row"><button class="big" id="resRetry" type="button" hidden>Retry the giant</button><button class="big" id="resNext" type="button">Next level</button><button class="plain" id="resLobby" type="button">Camp</button></div></div></div>
 
 <div class="veil" id="paths" hidden><div class="sheet">
 <span class="kick">Hero paths</span><div id="pathTabs"></div><h2 id="pathName"></h2>
