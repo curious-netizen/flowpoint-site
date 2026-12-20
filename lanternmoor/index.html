@@ -13,6 +13,9 @@
 <title>Heroes of Lanternmoor</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
+[hidden]{display:none!important}
+body{margin:0}
+
 /* Layout: full-bleed WebGL stage; HUD chips pinned to safe-area corners; lobby = hero lineup on stage with a card rail at the bottom. Single dark look by choice (dusk graveyard). */
 :root{
   --night:#16112a; --dusk:#2a2048; --panel:rgba(22,17,42,.82); --line:rgba(255,214,140,.22);
@@ -162,6 +165,34 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 .teaser{display:grid;gap:2px;padding:12px 18px;border:1px dashed var(--line);border-radius:14px}.teaser b{font-family:var(--display);font-weight:400;font-size:20px;color:var(--ice)}
 @media (prefers-reduced-motion:reduce){.node.current{animation:none}}
 @media (prefers-reduced-motion:reduce){.pop,#dodge,#bark.in,#count.hit,#count.up,.hand i,#titlecard.in,#bossbar.hit .bar,#resStars i.on{animation:none}}
+
+#paths{background:#100a21e8;overflow:auto;touch-action:pan-y;z-index:5}
+#paths .sheet{margin:auto;gap:10px;width:min(510px,100%);background:linear-gradient(160deg,#39265a,#1a132f);border-radius:24px;padding:20px;border:1px solid #ffc35955}
+#pathTabs,#pathList{display:flex;width:100%;gap:5px}
+#pathTabs button,#pathList button{flex:1;min-width:0;min-height:42px;padding:4px 2px}
+#pathList button{background:#201631;border:1px solid #dec8ff4d;padding:12px;border-radius:14px;text-align:left;display:flex;flex-direction:column;gap:6px;line-height:1.35}
+#pathList b{font:400 18px var(--display);color:#ffd47c}
+#pathList button:disabled{opacity:.68}
+#paths [aria-pressed=true]{border-color:#ffcc6c;background:#553951}
+#pathBtn,#masterReport,#masterText,#bondText strong{color:#ffdc81}
+#pathBtn{min-height:36px;border-color:#ffc65690;background:#241835f2;font-size:14px}
+#paths .bar{width:100%;height:7px;margin:0}#masterMeter{background:#ffd264;height:100%}
+#bondText p{font-size:14px;line-height:1.4;margin:0 0 7px}
+#terrainTip{position:fixed;top:calc(89px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);white-space:nowrap;font:bold 16px var(--body);background:#130e26f0;border:1px solid #ffbc4c;color:#ffe9be;border-radius:20px;padding:7px 15px}
+.maphead h2{font-size:clamp(17px,5vw,25px)}
+@media(max-width:500px){#paths .sheet{padding:12px}#pathTabs .ghost{font-size:12px}#pathList button{padding:9px}#pathList b{font-size:16px}#masterReport{font-size:13px}}
+
+*,*::before,*::after{box-sizing:border-box}
+#guard{display:block;color:#ffdd7d;text-align:center;font:800 11px var(--body)}
+#count{text-align:center;white-space:nowrap}
+#worldNote{pointer-events:none;position:fixed;top:calc(132px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#201933e6;color:#ffdf8a;font-size:15px;font-weight:800;border-radius:20px;padding:7px 12px;white-space:nowrap}
+#terrainTip{pointer-events:none}
+#paths,#result,.dock{overflow:auto;touch-action:pan-y}
+#heroCards{touch-action:pan-x}
+#paths .sheet,#result .sheet{margin:auto}
+#map,.dock,.veil{grid-template-columns:minmax(0,1fr)}
+#map .mapscroll{touch-action:pan-y}
+@media(max-height:650px){.dock{max-height:70vh}.hero .role{display:none}}
 </style>
 
 <div id="stage"><canvas id="view" aria-label="Game view"></canvas></div>
@@ -169,19 +200,19 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 <div id="lobbyUI" hidden>
   <div class="top"><span class="row"><span class="chip"><i class="coin"></i><span id="coins">0</span></span><span class="chip">★ <span id="lobbyStars">0</span></span></span>
     <span class="row"><button class="ghost" id="muteBtn" type="button" aria-pressed="false">Sound on</button><button class="ghost" id="qBtn" type="button" aria-label="Graphics quality">HD</button></span></div>
-  <div class="title"><h1><span class="of">Heroes of</span>Lanternmoor</h1><div class="sub">Lantern Company holds the last road through Hollow Pass</div></div>
+  <div class="title"><h1><span class="of">Heroes of</span>Lanternmoor</h1><div class="sub">Five regions · One Lantern Company</div></div>
   <div class="dock">
-    <div id="heroCards"></div>
+    <button class="ghost" id="pathBtn">Hero paths</button><div id="heroCards"></div>
     <button class="big" id="playBtn" type="button">Battle</button>
   </div>
 </div>
 
 <div id="runUI" hidden>
-  <div id="prog"></div>
+  <div id="worldNote" hidden></div><div id="terrainTip" hidden></div><div id="prog"></div>
   <div class="top"><span class="chip" id="lvl">Level 1</span><span class="row"><span class="chip"><i class="coin"></i><span id="runCoins">0</span></span><button class="ghost" id="pauseBtn" type="button" aria-label="Pause">❚❚</button></span></div>
   <div id="bossbar" hidden><div id="bossname">Bonecrusher</div><div class="bar"><div id="bossfill"></div><span class="ragemark" title="Rage at 40%"></span></div></div>
   <div id="titlecard" hidden><span id="tcSub"></span><b id="tcName"></b></div>
-  <div id="count"><span id="countN">5</span></div>
+  <div id="count"><span id="countN">5</span><small id="guard"></small></div>
   <div id="hurt"></div>
   <div id="pops"></div>
   <div id="coach" hidden><div class="hand" aria-hidden="true"><i></i></div><div id="coachText"></div></div>
@@ -190,18 +221,22 @@ h1 .of{display:block;font-size:.42em;letter-spacing:.12em;text-transform:upperca
 </div>
 
 <div id="pick" class="veil" hidden><div class="sheet"><span class="kick">Choose a skill</span><h2>The company rallies</h2><div id="pickCards"></div></div></div>
-<div id="pause" class="veil" hidden><div class="sheet"><h2>Paused</h2><div class="row"><button class="big" id="resumeBtn" type="button">Resume</button><button class="plain" id="restartBtn" type="button">Restart level</button><button class="plain" id="quitBtn" type="button">Back to camp</button></div></div></div>
+<div id="pause" class="veil" hidden><div class="sheet"><h2>Paused</h2><div class="row"><button class="big" id="resumeBtn" type="button">Resume</button><button class="plain" id="restartBtn" type="button">Restart level</button><button class="plain" id="buzz">Vibration on</button><button class="plain" id="quitBtn" type="button">Back to camp</button></div></div></div>
 <div id="whiteflash"></div>
-<div id="map" hidden><div class="maphead"><button class="ghost" id="mapBack" type="button">‹ Camp</button><div><span class="kick">Chapter 1</span><h2>Hollow Pass</h2></div><span class="chip">★ <span id="mapStars">0</span></span></div>
+<div id="map" hidden><div class="maphead"><button class="ghost" id="mapBack" type="button">‹ Camp</button><div><span id="chapter" class="kick">Chapter 1 / 5</span><h2 id="regionName">Hollow Pass</h2></div><span class="chip">★ <span id="mapStars">0</span></span></div>
   <div id="mapRewards"></div>
   <div class="mapscroll"><div id="mapPath"></div></div>
   <div class="mapcard"><div><b id="mapLvName"></b><span id="mapLvNew"></span><span id="mapLvGiant"></span><span id="mapLvBest"></span></div><button class="big" id="mapFight" type="button">Fight</button></div></div>
-<div id="chapterEnd" class="veil" hidden><div class="sheet"><span class="kick">Chapter 1 complete</span><h2>Hollow Pass is clear</h2><p class="endtxt">The Barrow King has fallen and Lantern Company holds the pass. Replay any level to collect more stars.</p><span class="chip" id="endStars"></span>
-  <div class="teaser"><span class="kick">Coming soon</span><b>Chapter 2 · Frostbite Pass</b></div><button class="big" id="endCamp" type="button">Back to camp</button></div></div>
-<div id="result" class="veil" hidden><div class="sheet"><span class="kick" id="resKick"></span><h2 id="resTitle"></h2><div id="resStars"></div><div id="resSurvive" hidden><span>Squad survived</span><div class="bar"><div id="resSurviveBar"></div></div><b id="resSurviveTxt"></b></div><div id="resStats"></div>
+<div id="chapterEnd" class="veil" hidden><div class="sheet"><span class="kick">Campaign complete</span><h2>Five realms stand</h2><p class="endtxt">The company has raised its lanterns over the Sunken Kingdom. Replay any level to collect more stars.</p><span class="chip" id="endStars"></span>
+  <button class="big" id="endCamp" type="button">Back to camp</button></div></div>
+<div id="result" class="veil" hidden><div class="sheet"><span class="kick" id="resKick"></span><h2 id="resTitle"></h2><div id="resStars"></div><div id="resSurvive" hidden><span>Squad survived</span><div class="bar"><div id="resSurviveBar"></div></div><b id="resSurviveTxt"></b></div><div id="masterReport"></div><div id="resStats"></div>
   <div class="row"><button class="big" id="resNext" type="button">Next level</button><button class="plain" id="resLobby" type="button">Camp</button></div></div></div>
 
-<div id="loading"><div><h1><span class="of">Heroes of</span>Lanternmoor</h1><div id="loadText">Loading…</div><div class="lbar"><div id="loadBar"></div></div></div></div>
+<div class="veil" id="paths" hidden><div class="sheet">
+<span class="kick">Hero paths</span><div id="pathTabs"></div><h2 id="pathName"></h2>
+<div id="masterText"></div><div class="bar"><div id="masterMeter"></div></div>
+<div id="pathList"></div><span class="kick">Squad combinations</span><div id="bondText"></div>
+<button class="big" id="closePaths">Done</button></div></div><div id="loading"><div><h1><span class="of">Heroes of</span>Lanternmoor</h1><div id="loadText">Loading…</div><div class="lbar"><div id="loadBar"></div></div></div></div>
 <div id="fps"></div>
 <script src="app.js"></script>
 
